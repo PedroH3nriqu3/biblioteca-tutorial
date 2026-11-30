@@ -17,9 +17,13 @@ export async function prepareAuthorship(): Promise<void> {
       nome TEXT NOT NULL,
       orcid TEXT UNIQUE,
       tipo TEXT NOT NULL DEFAULT 'literatura',
-      livros_no_acervo INTEGER NOT NULL DEFAULT 0
+      livros_no_acervo INTEGER NOT NULL DEFAULT 0,
+      foto_chave TEXT,
+      foto_tipo TEXT
     )
   `;
+  await sql`ALTER TABLE autores ADD COLUMN IF NOT EXISTS foto_chave TEXT`;
+  await sql`ALTER TABLE autores ADD COLUMN IF NOT EXISTS foto_tipo TEXT`;
 
   await sql`CREATE TABLE IF NOT EXISTS autoria_migracoes (nome TEXT PRIMARY KEY)`;
   await sql.begin(async (tx) => {

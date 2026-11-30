@@ -8,9 +8,12 @@ const app = createApp(await loadSlices());
 // O contrato JSON é verificado pelos expects de cada atividade.
 export interface TestResponse extends Response { json<T = any>(): Promise<T> }
 export async function api(method: string, path: string, body?: unknown): Promise<TestResponse> {
+  const isForm = body instanceof FormData;
   return app.request(`/api${path}`, {
     method,
-    ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+    ...(body === undefined ? {} : isForm
+      ? { body }
+      : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   }) as Promise<TestResponse>;
 }
 

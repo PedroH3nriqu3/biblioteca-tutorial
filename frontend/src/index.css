@@ -70,6 +70,8 @@ table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-
 th, td { text-align: left; padding: .9rem .75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 th { font-size: .76rem; letter-spacing: .035em; text-transform: uppercase; color: #526176; background: #f7f9fc; white-space: nowrap; }
 td strong { font-weight: 650; }
+.author-photo, .author-photo-preview { width: 3rem; height: 3rem; object-fit: cover; border-radius: 50%; }
+.author-photo-preview { width: 7rem; height: 7rem; }
 tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: #f9fbff; }
 .secondary-line { display: block; margin-top: .25rem; color: var(--muted); font-size: .83rem; }

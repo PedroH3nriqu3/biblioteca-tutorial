@@ -11,7 +11,12 @@ export async function updateAuthor(id: number, input: AuthorInput, integration: 
     const count = await integration.countBooks(tx, id);
     const limit = input.type === "literatura" ? 5 : 10;
     if (count > limit) throw new RuleConflict(`O autor possui ${count} livros; o tipo escolhido permite ${limit}`);
-    const [row] = await tx`UPDATE autores SET nome = ${input.name}, tipo = ${input.type}, livros_no_acervo = ${count} WHERE id = ${id} RETURNING id, nome AS name, tipo AS type, livros_no_acervo AS "bookCount"` as AuthorRow[];
+    const [row] = await tx`
+      UPDATE autores SET nome = ${input.name}, tipo = ${input.type}, livros_no_acervo = ${count}
+      WHERE id = ${id}
+      RETURNING id, nome AS name, tipo AS type, livros_no_acervo AS "bookCount",
+        foto_chave AS "photoKey", foto_tipo AS "photoType"
+    ` as AuthorRow[];
     return toAuthorView(tx, row!, integration);
   });
   await invalidateAuthorSearch();

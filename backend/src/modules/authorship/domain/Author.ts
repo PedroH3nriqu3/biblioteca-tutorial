@@ -5,7 +5,7 @@ export type AuthorType = "literatura" | "didatico";
 
 export type AuthorInput = { name: string; type: AuthorType };
 
-export type AuthorView = { id: number; name: string; type: AuthorType; bookCount: number };
+export type AuthorView = { id: number; name: string; type: AuthorType; bookCount: number; photoUrl: string | null };
 
 export function parseAuthorInput(body: unknown): AuthorInput {
   const data = getBodyAsObject(body);

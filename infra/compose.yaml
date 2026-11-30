@@ -13,6 +13,10 @@ services:
       REDIS_PREFIX: biblioteca
       # vem de infra/.env (copie infra/.env.example); vazia, a busca semântica fica indisponível
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      RUSTFS_ENDPOINT: http://rustfs:9000
+      RUSTFS_BUCKET: biblioteca-autores
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-biblioteca-local}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-biblioteca-local-secret-change-me}
     ports:
       - "3000:3000"
     depends_on:
@@ -20,6 +24,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rustfs:
+        condition: service_started
 
   # a suíte de testes, rodando dentro da rede e contra o banco de testes:
   # docker compose -f infra/compose.yaml run --rm --build test
@@ -35,11 +41,17 @@ services:
       # embeddings determinísticos, sem rede e sem chave: a suíte nunca chama o Gemini
       EMBEDDING_PROVIDER: hash
       GEMINI_API_KEY: ""
+      RUSTFS_ENDPOINT: http://rustfs:9000
+      RUSTFS_BUCKET: biblioteca-autores-test
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-biblioteca-local}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-biblioteca-local-secret-change-me}
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rustfs:
+        condition: service_started
     # com um profile, o "docker compose -f infra/compose.yaml up" não sobe este serviço
     profiles: ["test"]
 
@@ -71,5 +83,20 @@ services:
       timeout: 3s
       retries: 15
 
+  rustfs:
+    image: rustfs/rustfs:latest
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-biblioteca-local}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-biblioteca-local-secret-change-me}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - rustfsdata:/data
+
 volumes:
   pgdata:
+  rustfsdata:

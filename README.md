@@ -17,7 +17,13 @@ docker compose -f infra/compose.yaml up -d --build
 
 Abra <http://localhost:3000>. O `infra/Dockerfile` compila o frontend, e o backend serve
 a interface e a API no mesmo endereço. O PostgreSQL atende somente na rede do
-Compose, sem publicar a porta 5432. Os dados ficam no volume `pgdata`.
+Compose, sem publicar a porta 5432. Os dados ficam nos volumes `pgdata` e
+`rustfsdata`. O RustFS mantém as fotos de autores; seu console fica em
+<http://localhost:9001> e o acesso S3 é restrito à rede do Compose.
+Se ainda não tiver `infra/.env`, copie o modelo `infra/.env.example`; se já
+tiver, mantenha-o e acrescente/ajuste nele as chaves necessárias. O Compose
+fornece credenciais de desenvolvimento locais para o RustFS caso não sejam
+definidas.
 
 Para parar e preservar os dados:
 
@@ -94,7 +100,7 @@ Todas as rotas ficam sob `/api`; `GET /api` identifica a API.
 | Recurso | Consultar | Cadastrar ou agir | Atualizar | Excluir |
 |---|---|---|---|---|
 | Livros | `GET /livros?q=`, `GET /livros/id/:id` | `POST /livros` | `PUT /livros/:id` | `DELETE /livros/:id` |
-| Autores | `GET /autores?q=`, `GET /autores/:id` | `POST /autores` | `PUT /autores/:id` | `DELETE /autores/:id` |
+| Autores | `GET /autores?q=`, `GET /autores/:id`, `GET /autores/:id/foto` | `POST /autores`, `POST /autores/:id/foto` | `PUT /autores/:id` | `DELETE /autores/:id`, `DELETE /autores/:id/foto` |
 | Leitores | `GET /leitores?q=`, `GET /leitores/:id` | `POST /leitores` | `PUT /leitores/:id` | `DELETE /leitores/:id` |
 | Exemplares | `GET /exemplares?q=&livroId=&situacao=`, `GET /exemplares/:id` | `POST /exemplares` | `PUT /exemplares/:id` | `DELETE /exemplares/:id` |
 | Reservas | `GET /reservas?leitorId=&exemplarId=&situacao=`, `GET /reservas/:id` | `POST /reservas`, `POST /reservas/:id/cancelamento` | — | — |
@@ -105,6 +111,12 @@ Todas as rotas ficam sob `/api`; `GET /api` identifica a API.
 com embeddings do Gemini armazenados e consultados no pgvector. Configure
 `GEMINI_API_KEY` no `infra/.env`; sem a chave, a rota responde HTTP 503. O Redis
 continua sendo usado somente para o cache de buscas de autores.
+
+Fotos de autores são enviadas como `multipart/form-data` no campo `foto` para
+`POST /api/autores/:id/foto` (JPEG, PNG ou WebP, até 5 MiB). O bucket do RustFS
+é privado; `fotoUrl` da API aponta para a rota que entrega a imagem. As
+credenciais locais estão em `infra/.env.example`; substitua-as por valores
+fortes em `infra/.env` antes de expor a aplicação fora da máquina local.
 
 A busca legada `GET /api/livros/:q` continua disponível. O cadastro de livro
 recebe `isbn`, `titulo` e `autorId`; o de exemplar recebe `livroId`, `localizacao`

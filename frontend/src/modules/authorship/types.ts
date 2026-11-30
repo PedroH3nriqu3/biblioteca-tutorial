@@ -1,2 +1,2 @@
 /** Os campos seguem o JSON da API. */
-export type Author = { id: number; nome: string; tipo: "literatura" | "didatico"; livrosNoAcervo: number };
+export type Author = { id: number; nome: string; tipo: "literatura" | "didatico"; livrosNoAcervo: number; fotoUrl: string | null };

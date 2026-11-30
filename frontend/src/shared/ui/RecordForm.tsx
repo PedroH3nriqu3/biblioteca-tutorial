@@ -6,8 +6,8 @@ import { Loading, Notices } from "./feedback.tsx";
 import { RecordPicker } from "./fields.tsx";
 
 /** Cadastro e edição; a edição sempre escolhe um registro existente. */
-export function RecordForm<T extends { id: number }>({ endpoint, edit = false, itemLabel, fields, build, success, back, submitLabel, notice }: {
-  endpoint: string; edit?: boolean; itemLabel: (item: T) => string; fields: (item: T | null) => ReactNode; build: (data: FormData) => unknown; success: (item: T) => string; back: string; submitLabel: string; notice?: string;
+export function RecordForm<T extends { id: number }>({ endpoint, edit = false, itemLabel, fields, build, success, back, submitLabel, notice, afterSave }: {
+  endpoint: string; edit?: boolean; itemLabel: (item: T) => string; fields: (item: T | null) => ReactNode; build: (data: FormData) => unknown; success: (item: T) => string; back: string; submitLabel: string; notice?: string; afterSave?: (item: T, data: FormData) => Promise<void>;
 }) {
   const [params, setParams] = useSearchParams();
   const id = params.get("id") ?? "";
@@ -24,8 +24,15 @@ export function RecordForm<T extends { id: number }>({ endpoint, edit = false, i
     setSending(true); setError(""); setMessage("");
     try {
       const item = await send<T>(edit ? `${endpoint}/${id}` : endpoint, edit ? "PUT" : "POST", build(data));
+      if (!edit) form.reset();
+      try {
+        await afterSave?.(item, data);
+      } catch (e) {
+        if (edit) setRevision((value) => value + 1);
+        throw new Error(`${success(item)} Porém, ${String((e as Error).message).toLocaleLowerCase("pt-BR")}`);
+      }
       setMessage(success(item));
-      if (edit) setRevision((value) => value + 1); else form.reset();
+      if (edit) setRevision((value) => value + 1);
     } catch (e) { setError((e as Error).message); }
     finally { setSending(false); }
   }
